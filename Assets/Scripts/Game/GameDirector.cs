@@ -260,6 +260,8 @@ namespace GraveShift.Game
 
         // ---- Frame ----
 
+        bool menuConsumedPress; // True on the frame a menu press changed the phase
+
         void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, 1f / 20f);
@@ -268,7 +270,11 @@ namespace GraveShift.Game
                 audioDirector.ToggleMute();
                 hud.SetMuted(audioDirector.Muted);
             }
+            RunPhase phaseBeforeMenus = flow.Phase;
             HandleMenus();
+            // Space / A both confirm menus and dash: the press that starts a wave
+            // must not also spend the dash on its first frame.
+            menuConsumedPress = flow.Phase != phaseBeforeMenus;
 
             if (hitStop > 0f)
             {
@@ -409,7 +415,7 @@ namespace GraveShift.Game
                     && hud.IsOverUi(UnityEngine.InputSystem.Mouse.current.position.ReadValue()));
             }
 
-            if (!ScriptedInput && input.Dash)
+            if (!ScriptedInput && input.Dash && !menuConsumedPress)
             {
                 TryDash(move.LengthSquared > 0.01f ? move : aim);
             }
