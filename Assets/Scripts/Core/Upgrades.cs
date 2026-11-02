@@ -112,7 +112,8 @@ namespace GraveShift.Core
 
         /// <summary>
         /// Up to <paramref name="count"/> different upgrades the player can still take, in random order.
-        /// Mend is only offered when the player is hurt.
+        /// Mend is only offered when the player is hurt, or when nothing else is
+        /// left, so the shop always has a card that leads on to the next wave.
         /// </summary>
         public static IReadOnlyList<UpgradeKind> Offer(Random random, Loadout loadout, bool hurt, int count = Tuning.UpgradeChoices)
         {
@@ -123,6 +124,10 @@ namespace GraveShift.Core
             List<UpgradeKind> pool = All.Select(u => u.Kind)
                 .Where(k => loadout.CanTake(k) && (k != UpgradeKind.Mend || hurt))
                 .ToList();
+            if (pool.Count == 0 && count > 0)
+            {
+                return new[] { UpgradeKind.Mend };
+            }
             var offer = new List<UpgradeKind>();
             while (offer.Count < count && pool.Count > 0)
             {

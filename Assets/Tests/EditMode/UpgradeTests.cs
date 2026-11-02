@@ -89,5 +89,25 @@ namespace GraveShift.Core.Tests
             Assert.That(UpgradeCatalog.RerollCost(0), Is.EqualTo(Tuning.RerollBaseCost));
             Assert.That(UpgradeCatalog.RerollCost(2), Is.EqualTo(Tuning.RerollBaseCost + 2 * Tuning.RerollCostStep));
         }
+
+        [Test]
+        public void EveryUpgradeMaxedAtFullHealth_StillOffersACard()
+        {
+            var stats = new PlayerStats();
+            var vitals = new Vitals(stats.MaxHealth);
+            var loadout = new Loadout();
+            foreach (Upgrade upgrade in UpgradeCatalog.All.Where(u => u.MaxStacks > 0))
+            {
+                for (int i = 0; i < upgrade.MaxStacks; i++)
+                {
+                    loadout.Take(upgrade.Kind, stats, vitals);
+                }
+            }
+
+            var offer = UpgradeCatalog.Offer(new Random(1), loadout, hurt: vitals.Health < vitals.Max);
+
+            // An empty shop had no card to pick and no way on to the next wave.
+            Assert.That(offer, Is.EqualTo(new[] { UpgradeKind.Mend }));
+        }
     }
 }
