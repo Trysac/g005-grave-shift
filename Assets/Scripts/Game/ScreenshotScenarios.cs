@@ -157,11 +157,80 @@ namespace GraveShift.Game
                     yield return WaitFor(director, RunPhase.GameOver, 5f);
                     yield return new WaitForSecondsRealtime(1f);
                     break;
+                case "soak":
+                    yield return Soak(director);
+                    break;
                 default:
                     Debug.LogWarning($"Unknown screenshot scenario '{scenario}'.");
                     break;
             }
             director.ScriptedFire = false;
+        }
+
+        /// <summary>
+        /// A balance smoke run (not a screenshot): a simple bot kites around the nearest enemy,
+        /// shoots it, dashes away from close bullets and takes the first upgrade, until it falls
+        /// or three minutes pass. The log shows how far the difficulty curve lets it get.
+        /// </summary>
+        static IEnumerator Soak(GameDirector director)
+        {
+            director.StartRun();
+            director.ScriptedInput = true;
+            int lastWave = 0;
+            int lastHealth = director.Vitals.Health;
+            float t = 0f;
+            while (t < 180f && director.Phase != RunPhase.GameOver)
+            {
+                t += Time.deltaTime;
+                if (director.Wave != lastWave)
+                {
+                    lastWave = director.Wave;
+                    Debug.Log($"Soak: wave {lastWave} at {t:0}s, health {director.Vitals.Health}/{director.Vitals.Max}, score {director.Board.Score}, coins {director.Board.Coins}.");
+                }
+                if (director.Vitals.Health < lastHealth)
+                {
+                    Debug.Log($"Soak: hurt at {t:0.0}s on wave {director.Wave}, nearest shot {director.NearestHostileShot(director.PlayerPosition):0.0} m, {director.Enemies.Count} enemies, {director.HostileShots} enemy bullets.");
+                }
+                lastHealth = director.Vitals.Health;
+                if (director.Phase == RunPhase.Intermission && director.Offer.Count > 0)
+                {
+                    director.ChooseUpgrade(0);
+                }
+                EnemyAgent nearest = null;
+                float best = float.MaxValue;
+                foreach (EnemyAgent enemy in director.Enemies)
+                {
+                    float d = (enemy.Position - director.PlayerPosition).LengthSquared;
+                    if (d < best)
+                    {
+                        best = d;
+                        nearest = enemy;
+                    }
+                }
+                Vec2 me = director.PlayerPosition;
+                if (nearest != null)
+                {
+                    Vec2 to = nearest.Position - me;
+                    director.ScriptedAim = to;
+                    director.ScriptedFire = true;
+                    Vec2 side = new Vec2(-to.Y, to.X).Normalized;
+                    Vec2 away = to.Length < 4f ? -to.Normalized : Vec2.Zero;
+                    Vec2 home = me.Length > 8f ? -me.Normalized : Vec2.Zero;
+                    director.ScriptedMove = (side + away * 1.5f + home).Normalized;
+                    if (director.NearestHostileShot(me) < 1.2f)
+                    {
+                        director.TryDash(side);
+                    }
+                }
+                else
+                {
+                    director.ScriptedFire = false;
+                    director.ScriptedMove = (-me).ClampLength(1f);
+                }
+                yield return null;
+            }
+            Debug.Log($"Soak: ended in {director.Phase} on wave {director.Wave} after {t:0}s with score {director.Board.Score} and {director.Board.Kills} kills.");
+            director.ScriptedMove = Vec2.Zero;
         }
 
         static IEnumerator Run(GameDirector director)

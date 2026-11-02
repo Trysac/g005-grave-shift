@@ -1090,5 +1090,19 @@ namespace GraveShift.Game
         }
 
         public int PickupCount => pickups.Count;
+
+        /// <summary>Distance from a point to the closest hostile bullet (for the soak-test bot).</summary>
+        public float NearestHostileShot(Vec2 at)
+        {
+            float best = float.MaxValue;
+            foreach (Shot shot in shots)
+            {
+                if (shot.Hostile)
+                {
+                    best = Mathf.Min(best, (shot.Position - at).Length);
+                }
+            }
+            return best;
+        }
     }
 }
