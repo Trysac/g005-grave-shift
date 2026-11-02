@@ -138,7 +138,7 @@ namespace GraveShift.Core
             {
                 Kind = EnemyKind.Lich, Name = "The Lich", Health = 950f, Speed = 1.35f, Radius = 1.05f, Armor = 4f,
                 ContactDamage = 2, Score = 500, Coins = 15, Cost = 0, FirstWave = Tuning.BossEvery, PreferredRange = 5.5f,
-                Attack = new AttackPattern(AttackShape.Spiral, 0.16f, 3, 13f, 5.2f, 0f),
+                Attack = new AttackPattern(AttackShape.Spiral, 0.14f, 4, 11f, 5f, 0f),
                 SecondaryAttack = new AttackPattern(AttackShape.Ring, 3.6f, 22, 0f, 4f, 0.7f),
                 DeathRing = 32, DeathRingSpeed = 6f,
             },

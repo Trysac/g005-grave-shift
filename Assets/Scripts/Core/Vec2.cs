@@ -42,6 +42,9 @@ namespace GraveShift.Core
 
         public static float Distance(Vec2 a, Vec2 b) => (a - b).Length;
 
+        /// <summary>Linear blend from <paramref name="a"/> (t = 0) to <paramref name="b"/> (t = 1).</summary>
+        public static Vec2 Lerp(Vec2 a, Vec2 b, float t) => new Vec2(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
+
         public Vec2 Rotated(float radians)
         {
             float cos = (float)Math.Cos(radians);

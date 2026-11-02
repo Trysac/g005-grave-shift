@@ -1,0 +1,141 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement name="hurt" class="layer hurt" picking-mode="Ignore" />
+        <ui:VisualElement name="floaters" class="layer" picking-mode="Ignore" />
+
+        <!-- In play -->
+        <ui:VisualElement name="play-hud" class="layer" picking-mode="Ignore">
+            <ui:VisualElement class="corner corner--left" picking-mode="Ignore">
+                <ui:VisualElement name="hearts" class="hearts" picking-mode="Ignore" />
+                <ui:VisualElement class="dash" picking-mode="Ignore">
+                    <ui:Label text="DASH" class="dash__label" picking-mode="Ignore" />
+                    <ui:VisualElement class="dash__track" picking-mode="Ignore">
+                        <ui:VisualElement name="dash-fill" class="dash__fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="coins" text="0" class="coins" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="wave-chip" picking-mode="Ignore">
+                <ui:Label name="wave" text="WAVE 1" class="wave-chip__title" picking-mode="Ignore" />
+                <ui:Label name="remaining" text="12 left" class="wave-chip__sub" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="corner corner--right" picking-mode="Ignore">
+                <ui:VisualElement class="row" picking-mode="Ignore">
+                    <ui:Label name="multiplier" text="x1" class="multiplier" picking-mode="Ignore" />
+                    <ui:Label name="score" text="0" class="score" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="combo" picking-mode="Ignore">
+                    <ui:VisualElement name="combo-fill" class="combo__fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="best" text="BEST 0" class="best" picking-mode="Ignore" />
+                <ui:Button name="pause-button" text="II" class="button button--square" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="boss" class="boss hidden" picking-mode="Ignore">
+                <ui:Label name="boss-name" text="THE LICH" class="boss__name" picking-mode="Ignore" />
+                <ui:VisualElement class="boss__track" picking-mode="Ignore">
+                    <ui:VisualElement name="boss-fill" class="boss__fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Label name="hint" text="" class="hint" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:Label name="banner" text="WAVE 1" class="banner" picking-mode="Ignore" />
+
+        <!-- Title -->
+        <ui:VisualElement name="title" class="screen screen--title">
+            <ui:VisualElement class="panel panel--title">
+                <ui:Label text="GRAVE SHIFT" class="title" />
+                <ui:Label text="The dead rise every night. Hold the graveyard for as many waves as you can." class="tagline" />
+                <ui:Button name="play-button" text="Start the shift  [Enter]" class="button button--primary button--wide" />
+                <ui:VisualElement class="controls" picking-mode="Ignore">
+                    <ui:Label text="Move: WASD or left stick" class="controls__line" />
+                    <ui:Label text="Aim and shoot: mouse + left button, arrow keys, or right stick" class="controls__line" />
+                    <ui:Label text="Dash (brief invulnerability): Space, Shift, right button, A or LB" class="controls__line" />
+                    <ui:Label text="Pause: Esc or Start    Mute: M" class="controls__line" />
+                </ui:VisualElement>
+                <ui:Label name="title-best" text="Best score 0" class="tagline tagline--small" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Shop between waves -->
+        <ui:VisualElement name="shop" class="screen screen--dim hidden">
+            <ui:VisualElement class="shop">
+                <ui:Label name="shop-title" text="WAVE 1 CLEARED" class="title title--small" />
+                <ui:Label text="Choose one blessing for the next wave" class="tagline" />
+                <ui:VisualElement class="offers">
+                    <ui:Button name="offer-0" class="offer">
+                        <ui:Label name="offer-0-key" text="1" class="offer__key" picking-mode="Ignore" />
+                        <ui:Label name="offer-0-title" text="Rapid Fire" class="offer__title" picking-mode="Ignore" />
+                        <ui:Label name="offer-0-text" text="Shoot faster." class="offer__text" picking-mode="Ignore" />
+                        <ui:Label name="offer-0-stacks" text="0 / 5" class="offer__stacks" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="offer-1" class="offer">
+                        <ui:Label name="offer-1-key" text="2" class="offer__key" picking-mode="Ignore" />
+                        <ui:Label name="offer-1-title" text="Heavy Rounds" class="offer__title" picking-mode="Ignore" />
+                        <ui:Label name="offer-1-text" text="More damage." class="offer__text" picking-mode="Ignore" />
+                        <ui:Label name="offer-1-stacks" text="0 / 5" class="offer__stacks" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="offer-2" class="offer">
+                        <ui:Label name="offer-2-key" text="3" class="offer__key" picking-mode="Ignore" />
+                        <ui:Label name="offer-2-title" text="Twin Shot" class="offer__title" picking-mode="Ignore" />
+                        <ui:Label name="offer-2-text" text="More bullets." class="offer__text" picking-mode="Ignore" />
+                        <ui:Label name="offer-2-stacks" text="0 / 3" class="offer__stacks" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:VisualElement class="row row--center">
+                    <ui:Button name="reroll-button" text="Reroll  (5 coins)  [R]" class="button" />
+                    <ui:Label name="shop-coins" text="0 coins" class="shop__coins" />
+                </ui:VisualElement>
+                <ui:Label name="shop-hint" text="Click a card, press 1-3, or move with A/D and confirm with Enter" class="tagline tagline--small" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Pause -->
+        <ui:VisualElement name="pause" class="screen screen--dim hidden">
+            <ui:VisualElement class="panel">
+                <ui:Label text="PAUSED" class="title title--small" />
+                <ui:Button name="resume-button" text="Resume  [Esc]" class="button button--primary button--wide" />
+                <ui:Button name="restart-button" text="Restart run  [R]" class="button button--wide" />
+                <ui:Button name="pause-title-button" text="Main menu  [Q]" class="button button--wide" />
+                <ui:Label name="mute-status" text="Sound on  [M]" class="tagline tagline--small" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Results -->
+        <ui:VisualElement name="game-over" class="screen screen--dim hidden">
+            <ui:VisualElement class="panel">
+                <ui:Label text="YOU FELL" class="title title--result" />
+                <ui:Label name="result-subtitle" text="The dead took the graveyard on wave 4." class="tagline" />
+                <ui:VisualElement class="results" picking-mode="Ignore">
+                    <ui:VisualElement class="results__row" picking-mode="Ignore">
+                        <ui:Label text="Score" class="results__label" />
+                        <ui:Label name="result-score" text="0" class="results__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="results__row" picking-mode="Ignore">
+                        <ui:Label text="Best" class="results__label" />
+                        <ui:Label name="result-best" text="0" class="results__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="results__row" picking-mode="Ignore">
+                        <ui:Label text="Waves survived" class="results__label" />
+                        <ui:Label name="result-waves" text="0" class="results__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="results__row" picking-mode="Ignore">
+                        <ui:Label text="The dead laid to rest" class="results__label" />
+                        <ui:Label name="result-kills" text="0" class="results__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="results__row" picking-mode="Ignore">
+                        <ui:Label text="Best combo" class="results__label" />
+                        <ui:Label name="result-combo" text="x1" class="results__value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="result-new-best" text="NEW BEST SCORE!" class="tagline tagline--gold" />
+                <ui:Button name="again-button" text="Play again  [Enter]" class="button button--primary button--wide" />
+                <ui:Button name="over-title-button" text="Main menu  [Q]" class="button button--wide" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,19 @@
+{
+    "name": "GraveShift.Editor",
+    "rootNamespace": "GraveShift.EditorTools",
+    "references": [
+        "GraveShift.Core",
+        "GraveShift.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
