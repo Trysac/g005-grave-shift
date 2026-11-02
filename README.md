@@ -90,7 +90,7 @@ balance changes.
 - **Rules without the engine.** Bullet patterns, the enemy catalogue, the wave planner, armour,
   the arena and its cover, steering, health with i-frames, the dash and the trigger, upgrades,
   scoring and the screen flow live in `Assets/Scripts/Core`, a plain C# assembly with no Unity
-  references, covered by 49 EditMode tests that read the shipped tuning values from one
+  references, covered by 50 EditMode tests that read the shipped tuning values from one
   `Tuning` class. The Unity layer renders, plays effects and reads input.
 - **Bullet patterns are small maths.** A ring is `count` angles around a circle, a fan is the
   aim rotated across an arc, a spiral is a ring turned a fixed step per volley, and alternate
