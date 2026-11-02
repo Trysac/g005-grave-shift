@@ -13,11 +13,11 @@ public class InGameUIManager : MonoBehaviour
     PlayerController player;
     void Start()
     {
-        player = FindObjectOfType<PlayerController>();
+        player = FindFirstObjectByType<PlayerController>();
         playerHealth.maxValue = player.Life;
         playerHealth.value = player.Life;
 
-        gameManager = FindObjectOfType<GameManager>();
+        gameManager = FindFirstObjectByType<GameManager>();
 
         score.text = 0.ToString();
         coins.text = 0.ToString();

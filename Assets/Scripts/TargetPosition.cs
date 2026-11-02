@@ -7,7 +7,7 @@ public class TargetPosition : MonoBehaviour
     SpawnManager spawnManager;
     private void Start()
     {
-        spawnManager = FindObjectOfType<SpawnManager>();
+        spawnManager = FindFirstObjectByType<SpawnManager>();
     }
 
     private void OnTriggerEnter(Collider other)

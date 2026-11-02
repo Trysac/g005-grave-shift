@@ -17,7 +17,7 @@ public class Bullet : MonoBehaviour
         Damage = damage;
 
         myRigidbody = GetComponent<Rigidbody>();
-        transform.rotation = FindObjectOfType<PlayerController>().transform.rotation;
+        transform.rotation = FindFirstObjectByType<PlayerController>().transform.rotation;
 
         Destroy(gameObject, destoyProjectileDelay);
     }

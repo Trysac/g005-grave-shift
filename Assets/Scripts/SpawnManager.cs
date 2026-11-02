@@ -26,7 +26,7 @@ public class SpawnManager : MonoBehaviour
 
     void Update()
     {
-        if (FindObjectOfType<PlayerController>().IsAlive is false) 
+        if (FindFirstObjectByType<PlayerController>().IsAlive is false) 
         {
             StopCoroutine(SpawnEnemies());
         }

@@ -29,7 +29,7 @@ public class Enemy : MonoBehaviour
 
     void Start()
     {
-        spawnManager = FindObjectOfType<SpawnManager>();
+        spawnManager = FindFirstObjectByType<SpawnManager>();
         myNavMesh = GetComponent<NavMeshAgent>();
         myNavMesh.speed = speed;
 
@@ -74,7 +74,7 @@ public class Enemy : MonoBehaviour
 
     private void Die() 
     {
-        GameManager gameManager = FindObjectOfType<GameManager>();
+        GameManager gameManager = FindFirstObjectByType<GameManager>();
         gameManager.AddToScore(pointsPerKill);
         gameManager.AddCoins(coinsPerKill);
         Destroy(gameObject);
