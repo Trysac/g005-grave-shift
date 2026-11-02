@@ -86,7 +86,8 @@ namespace GraveShift.Game
             if (Pointer != null && view != null)
             {
                 Vector2 mouse = Pointer.position.ReadValue();
-                bool pressed = Pointer.leftButton.isPressed;
+                // A tap can press and release within one frame; it still fires once.
+                bool pressed = Pointer.leftButton.isPressed || Pointer.leftButton.wasPressedThisFrame;
                 if ((mouse - lastMouse).sqrMagnitude > 4f || pressed)
                 {
                     mouseAim = true;
