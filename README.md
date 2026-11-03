@@ -12,6 +12,16 @@ upgrade between waves and face the Lich every fifth wave.
 | ![Bloater rings and spitter fans, dodged with a dash](docs/screenshots/patterns.png) | ![The shop between waves: three upgrades and a reroll](docs/screenshots/shop.png) |
 | ![Results screen with the saved best score](docs/screenshots/gameover.png) | |
 
+## Play it
+
+- **In your browser:** [trysac.github.io/Bullet-Hell-Prototype](https://trysac.github.io/Bullet-Hell-Prototype/)
+- **On itch.io:** [trysac.itch.io/grave-shift](https://trysac.itch.io/grave-shift)
+- **Get the code:** fork this repository, or clone it:
+
+  ```bash
+  git clone https://github.com/Trysac/Bullet-Hell-Prototype.git
+  ```
+
 ## Run it
 
 1. Install **Unity 6000.3.27f1 (Unity 6 LTS)** with Unity Hub (add the Windows or Web build
