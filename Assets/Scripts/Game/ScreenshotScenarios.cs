@@ -12,6 +12,8 @@ namespace GraveShift.Game
     /// (which have no command line) are unaffected. Scenarios run in the order given.
     /// The same hook runs inside the editor (ProjectBuilder.CaptureScreenshots), which renders
     /// the camera and the HUD off screen and blends them, for machines that cannot run the player.
+    /// Adding <c>-frames N [-fps F]</c> records N numbered frames per scenario at a fixed timestep
+    /// (into &lt;folder&gt;/&lt;scenario&gt;/) instead of one still, e.g. <c>-scenario gameplay -frames 90 -fps 15</c>.
     /// </summary>
     public sealed class ScreenshotScenarios : MonoBehaviour
     {
@@ -21,6 +23,8 @@ namespace GraveShift.Game
 
         string folder;
         string[] scenarios;
+        int frames;
+        int fps;
         RenderTexture sceneTarget;
         RenderTexture uiTarget;
 
@@ -35,6 +39,8 @@ namespace GraveShift.Game
             var host = new GameObject(nameof(ScreenshotScenarios)).AddComponent<ScreenshotScenarios>();
             host.folder = target;
             host.scenarios = (Argument("-scenario") ?? DefaultScenarios).Split(',');
+            host.frames = int.TryParse(Argument("-frames"), out int count) ? count : 0;
+            host.fps = int.TryParse(Argument("-fps"), out int rate) ? rate : 15;
         }
 
         IEnumerator Start()
@@ -51,6 +57,11 @@ namespace GraveShift.Game
             {
                 string scenario = raw.Trim();
                 director.Seed(StableSeed(scenario));
+                if (frames > 0)
+                {
+                    yield return Record(director, scenario);
+                    continue;
+                }
                 yield return Stage(director, scenario);
                 Texture2D shot;
                 if (Application.isEditor)
@@ -72,6 +83,51 @@ namespace GraveShift.Game
 #else
             Application.Quit();
 #endif
+        }
+
+        /// <summary>
+        /// Stages <paramref name="scenario"/>, then saves <see cref="frames"/> frames while game time
+        /// advances exactly 1/<see cref="fps"/> s per frame, however long each capture takes.
+        /// </summary>
+        IEnumerator Record(GameDirector director, string scenario)
+        {
+            string target = Path.Combine(folder, scenario);
+            Directory.CreateDirectory(target);
+            yield return Stage(director, scenario);
+            Coroutine pilot = scenario == "gameplay" ? StartCoroutine(Fight(director)) : null;
+            Time.captureFramerate = fps;
+            for (int i = 0; i < frames; i++)
+            {
+                Texture2D shot;
+                if (Application.isEditor)
+                {
+                    yield return null;
+                    shot = CaptureOffscreen();
+                }
+                else
+                {
+                    yield return new WaitForEndOfFrame();
+                    shot = ScreenCapture.CaptureScreenshotAsTexture();
+                }
+                File.WriteAllBytes(Path.Combine(target, $"frame_{i:0000}.png"), shot.EncodeToPNG());
+                Destroy(shot);
+            }
+            Time.captureFramerate = 0;
+            if (pilot != null)
+            {
+                StopCoroutine(pilot);
+            }
+            Debug.Log($"Saved {frames} frames of {scenario} at {fps} fps.");
+        }
+
+        /// <summary>The soak bot, kept alive for the recording: kite, shoot the nearest enemy, dash from bullets.</summary>
+        static IEnumerator Fight(GameDirector director)
+        {
+            while (true)
+            {
+                Steer(director);
+                yield return null;
+            }
         }
 
         static IEnumerator Stage(GameDirector director, string scenario)
@@ -157,6 +213,16 @@ namespace GraveShift.Game
                     yield return WaitFor(director, RunPhase.GameOver, 5f);
                     yield return new WaitForSecondsRealtime(1f);
                     break;
+                case "gameplay":
+                    yield return Run(director);
+                    for (int i = 0; i < 10; i++)
+                    {
+                        EnemyKind kind = i % 5 == 4 ? EnemyKind.Spitter : i % 5 == 2 ? EnemyKind.Runner : i == 7 ? EnemyKind.Bloater : EnemyKind.Walker;
+                        director.SpawnNow(kind, Vec2.FromAngle(0.3f + i * 0.63f) * (5f + (i % 3) * 1.5f));
+                    }
+                    director.ScriptedFire = true;
+                    yield return AimAtNearest(director, 0.6f);
+                    break;
                 case "soak":
                     yield return Soak(director);
                     break;
@@ -196,41 +262,47 @@ namespace GraveShift.Game
                 {
                     director.ChooseUpgrade(0);
                 }
-                EnemyAgent nearest = null;
-                float best = float.MaxValue;
-                foreach (EnemyAgent enemy in director.Enemies)
-                {
-                    float d = (enemy.Position - director.PlayerPosition).LengthSquared;
-                    if (d < best)
-                    {
-                        best = d;
-                        nearest = enemy;
-                    }
-                }
-                Vec2 me = director.PlayerPosition;
-                if (nearest != null)
-                {
-                    Vec2 to = nearest.Position - me;
-                    director.ScriptedAim = to;
-                    director.ScriptedFire = true;
-                    Vec2 side = new Vec2(-to.Y, to.X).Normalized;
-                    Vec2 away = to.Length < 4f ? -to.Normalized : Vec2.Zero;
-                    Vec2 home = me.Length > 8f ? -me.Normalized : Vec2.Zero;
-                    director.ScriptedMove = (side + away * 1.5f + home).Normalized;
-                    if (director.NearestHostileShot(me) < 1.2f)
-                    {
-                        director.TryDash(side);
-                    }
-                }
-                else
-                {
-                    director.ScriptedFire = false;
-                    director.ScriptedMove = (-me).ClampLength(1f);
-                }
+                Steer(director);
                 yield return null;
             }
             Debug.Log($"Soak: ended in {director.Phase} on wave {director.Wave} after {t:0}s with score {director.Board.Score} and {director.Board.Kills} kills.");
             director.ScriptedMove = Vec2.Zero;
+        }
+
+        /// <summary>One frame of the soak bot's steering.</summary>
+        static void Steer(GameDirector director)
+        {
+            EnemyAgent nearest = null;
+            float best = float.MaxValue;
+            foreach (EnemyAgent enemy in director.Enemies)
+            {
+                float d = (enemy.Position - director.PlayerPosition).LengthSquared;
+                if (d < best)
+                {
+                    best = d;
+                    nearest = enemy;
+                }
+            }
+            Vec2 me = director.PlayerPosition;
+            if (nearest != null)
+            {
+                Vec2 to = nearest.Position - me;
+                director.ScriptedAim = to;
+                director.ScriptedFire = true;
+                Vec2 side = new Vec2(-to.Y, to.X).Normalized;
+                Vec2 away = to.Length < 4f ? -to.Normalized : Vec2.Zero;
+                Vec2 home = me.Length > 8f ? -me.Normalized : Vec2.Zero;
+                director.ScriptedMove = (side + away * 1.5f + home).Normalized;
+                if (director.NearestHostileShot(me) < 1.2f)
+                {
+                    director.TryDash(side);
+                }
+            }
+            else
+            {
+                director.ScriptedFire = false;
+                director.ScriptedMove = (-me).ClampLength(1f);
+            }
         }
 
         static IEnumerator Run(GameDirector director)
