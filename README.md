@@ -4,6 +4,8 @@ A small top-down bullet-hell survival shooter built with Unity: hold a walled gr
 against waves of the dead with twin-stick controls, dash through bullet patterns, pick an
 upgrade between waves and face the Lich every fifth wave.
 
+![Gameplay](docs/media/gameplay.gif)
+
 ![The Lich's spiral and rings while the gravekeeper fires back](docs/screenshots/boss.png)
 
 | | |
