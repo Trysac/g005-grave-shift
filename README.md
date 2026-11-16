@@ -16,12 +16,12 @@ upgrade between waves and face the Lich every fifth wave.
 
 ## Play it
 
-- **In your browser:** [trysac.github.io/Bullet-Hell-Prototype](https://trysac.github.io/Bullet-Hell-Prototype/)
+- **In your browser:** [trysac.github.io/g005-grave-shift](https://trysac.github.io/g005-grave-shift/)
 - **On itch.io:** [trysac.itch.io/grave-shift](https://trysac.itch.io/grave-shift)
 - **Get the code:** fork this repository, or clone it:
 
   ```bash
-  git clone https://github.com/Trysac/Bullet-Hell-Prototype.git
+  git clone https://github.com/Trysac/g005-grave-shift.git
   ```
 
 ## Run it
